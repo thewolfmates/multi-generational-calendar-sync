@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Multi-Generational Calendar Sync — Wolfmates</title>
+    <meta name="description" content="Merge family, school, elder, and vendor calendars into one private, printable schedule. Download a single .ics file in minutes.">
+    <meta property="og:title" content="Multi-Generational Calendar Sync — Wolfmates">
+    <meta property="og:description" content="Merge family, school, elder, and vendor calendars into one private, printable schedule. Download a single .ics file in minutes.">
+    <meta property="og:image" content="<!-- Placeholder: Add your logo URL or Base64 here -->">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%232E86AB' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'/></svg>">
+    
+    <style>
+        :root {
+            --primary-blue: #2E86AB;
+            --primary-green: #6BCB77;
+            --bg-white: #FFFFFF;
+            --text-dark: #333333;
+            --light-gray: #F5F5F5;
+            --border-gray: #E0E0E0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --primary-blue: #1A4D66;
+            --primary-green: #6BCB77;
+            --bg-white: #1a1a1a;
+            --text-dark: #e0e0e0;
+            --light-gray: #2d2d2d;
+            --border-gray: #404040;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif;
+            background-color: var(--bg-white);
+            color: var(--text-dark);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-gray);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-blue);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            transition: var(--transition);
+            cursor: pointer;
+            aria-label: "Wolfmates Logo";
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        [data-theme="dark"] .logo {
+            color: var(--primary-green);
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 600;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--primary-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+        }
+
+        .section {
+            background: var(--bg-white);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-blue);
+            border-bottom: 2px solid var(--primary-green);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border-gray);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-dark);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+            background: var(--light-gray);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(46, 134, 171, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-green);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--border-gray);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        /* Calendar Grid */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: var(--border-gray);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .calendar-day {
+            background: var(--bg-white);
+            min-height: 120px;
+            padding: 0.5rem;
+            position: relative;
+        }
+
+        .calendar-day-header {
+            font-weight: bold;
+            text-align: center;
+            padding: 1rem 0.5rem;
+            background: var(--light-gray);
+            color: var(--primary-blue);
+        }
+
+        .calendar-event {
+            background: var(--primary-green);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            margin: 0.25rem 0;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            line-height: 1.2;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .calendar-event:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow);
+        }
+
+        /* Event List */
+        .event-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border-gray);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .event-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-details h4 {
+            margin-bottom: 0.25rem;
+            color: var(--primary-blue);
+        }
+
+        .event-meta {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Toast Messages */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-green);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-green));
+            color: white;
+            text-align: center;
+        }
+
+        .cta-section h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .btn-cta {
+            background: white;
+            color: var(--primary-blue);
+            font-weight: bold;
+            padding: 1rem 2rem;
+            margin-top: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-gray);
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-gray);
+            border-radius: 50%;
+            border-top-color: var(--primary-blue);
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .logo {
+                font-size: 32px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .calendar-grid {
+                gap: 2px;
+            }
+            
+            .calendar-day {
+                min-height: 150px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .section {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                break-inside: avoid;
+            }
+            
+            .calendar-grid {
+                break-inside: avoid;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .gap-1 { gap: 1rem; }
+        .mb-1 { margin-bottom: 1rem; }
+        .text-center { text-align: center; }
+        .text-small { font-size: 0.9rem; }
+    </style>
+</head>
+
+<body>
+    <header role="banner">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo" aria-label="Wolfmates Logo">Wolfmates</h1>
+                <div class="title">Multi-Generational Calendar Sync</div>
+                <button class="theme-toggle" aria-label="Toggle dark/light theme" title="Toggle Theme">🌓</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Input Section -->
+            <section class="section">
+                <h2 class="section-title">Add Calendars</h2>
+                
+                <div class="tabs" role="tablist">
+                    <button class="tab active" role="tab" aria-selected="true" data-tab="urls">Paste ICS URLs</button>
+                    <button class="tab" role="tab" aria-selected="false" data-tab="files">Upload Files</button>
+                </div>
+
+                <div class="tab-content active" id="urls-tab" role="tabpanel">
+                    <div class="form-group">
+                        <label class="form-label" for="urls-input">Calendar URLs (one per line)</label>
+                        <div style="background: #f0f8ff; padding: 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                            <strong>📝 URL Tips:</strong><br>
+                            • <strong>Google Calendar:</strong> Settings → Your Calendar → "Secret address in iCal format"<br>
+                            • <strong>Outlook:</strong> Right-click calendar → "Get Link" → "ICS Link"<br>
+                            • <strong>Apple iCloud:</strong> Calendar.app → Share Calendar → Public Calendar<br>
+                            • If URLs fail due to CORS, try downloading .ics files instead
+                        </div>
+                        <textarea 
+                            id="urls-input" 
+                            class="form-input form-textarea" 
+                            placeholder="https://calendar.google.com/calendar/ical/[your-secret-address]/basic.ics&#10;https://outlook.live.com/owa/calendar/[calendar-id]/calendar.ics"
+                            title="Enter ICS calendar URLs, one per line"
+                        ></textarea>
+                    </div>
+                    <div id="url-calendars-list"></div>
+                </div>
+
+                <div class="tab-content" id="files-tab" role="tabpanel">
+                    <div class="form-group">
+                        <label class="form-label" for="file-input">Select .ics Files</label>
+                        <input 
+                            type="file" 
+                            id="file-input" 
+                            class="form-input" 
+                            accept=".ics" 
+                            multiple
+                            title="Select one or more .ics calendar files"
+                        >
+                    </div>
+                    <div id="file-calendars-list"></div>
+                </div>
+
+                <!-- Filters -->
+                <div class="form-group">
+                    <h3>Filters</h3>
+                    <div class="flex flex-wrap gap-1">
+                        <div style="flex: 1; min-width: 250px;">
+                            <label class="form-label" for="include-keywords">Include Keywords</label>
+                            <input 
+                                type="text" 
+                                id="include-keywords" 
+                                class="form-input" 
+                                placeholder="soccer, doctor, meeting"
+                                title="Comma-separated keywords to include"
+                            >
+                        </div>
+                        <div style="flex: 1; min-width: 250px;">
+                            <label class="form-label" for="exclude-keywords">Exclude Keywords</label>
+                            <input 
+                                type="text" 
+                                id="exclude-keywords" 
+                                class="form-input" 
+                                placeholder="spam, test"
+                                title="Comma-separated keywords to exclude"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <h3>Time Window</h3>
+                    <div class="flex flex-wrap gap-1">
+                        <label><input type="radio" name="time-window" value="7" checked> Next 7 days</label>
+                        <label><input type="radio" name="time-window" value="30"> Next 30 days</label>
+                        <label><input type="radio" name="time-window" value="custom"> Custom range</label>
+                    </div>
+                    <div id="custom-range" class="hidden">
+                        <div class="flex gap-1 mb-1">
+                            <input type="date" id="start-date" class="form-input" title="Start date">
+                            <input type="date" id="end-date" class="form-input" title="End date">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-1">
+                    <button id="merge-btn" class="btn" disabled>Merge Calendars</button>
+                    <button id="sample-btn" class="btn btn-secondary">Load Sample Data</button>
+                </div>
+            </section>
+
+            <!-- Output Section -->
+            <section class="section" id="output-section">
+                <h2 class="section-title">Merged Calendar</h2>
+                
+                <div class="tabs" role="tablist">
+                    <button class="tab active" role="tab" data-tab="weekly">Weekly View</button>
+                    <button class="tab" role="tab" data-tab="list">List View</button>
+                </div>
+
+                <div class="tab-content active" id="weekly-tab" role="tabpanel">
+                    <div class="flex gap-1 mb-1 no-print">
+                        <button id="prev-week" class="btn btn-secondary">← Previous Week</button>
+                        <button id="next-week" class="btn btn-secondary">Next Week →</button>
+                        <span id="week-display" class="flex" style="align-items: center; margin-left: 1rem;"></span>
+                    </div>
+                    <div id="calendar-container">
+                        <div class="text-center">Add calendars to see merged schedule</div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="list-tab" role="tabpanel">
+                    <div class="no-print mb-1">
+                        <input type="text" id="search-events" class="form-input" placeholder="Search events...">
+                        <div id="source-filters" class="mb-1"></div>
+                    </div>
+                    <div id="events-list">
+                        <div class="text-center">Add calendars to see event list</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-1 no-print" style="margin-top: 1.5rem;">
+                    <button id="download-ics" class="btn" disabled>Download Combined .ics</button>
+                    <button id="print-week" class="btn" disabled>Print Week</button>
+                    <button id="export-csv" class="btn" disabled>Export CSV</button>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="section cta-section">
+                <h3>Want automatic updates, caregiver/vendor schedules, and backup alerts?</h3>
+                <p>Wolfmates coordinates it all. Start a free 30-day trial.</p>
+                <a href="https://www.wolfmates.com" target="_blank" rel="noopener noreferrer" class="btn btn-cta" style="display: inline-block; text-decoration: none;">Try Wolfmates</a>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p class="text-small">This tool merges calendar data for planning purposes only. Availability and accuracy depend on your sources. Wolfmates does not employ providers or vendors.</p>
+        </div>
+    </footer>
+
+    <script>
+        // State Management
+        let calendars = [];
+        let mergedEvents = [];
+        let currentWeekStart = getWeekStart(new Date());
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', init);
+        
+        function init() {
+            setupEventListeners();
+            loadFromStorage();
+            setupTheme();
+            setDefaultDates();
+        }
+
+        // Theme Management
+        function setupTheme() {
+            const themeToggle = document.querySelector('.theme-toggle');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const savedTheme = localStorage.getItem('wm_theme');
+            
+            if (savedTheme || (prefersDark && !savedTheme)) {
+                document.body.setAttribute('data-theme', savedTheme || 'dark');
+            }
+            
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = document.body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('wm_theme', newTheme);
+            });
+        }
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab));
+            });
+
+            // Input handlers
+            document.getElementById('urls-input').addEventListener('input', handleUrlsInput);
+            document.getElementById('file-input').addEventListener('change', handleFileInput);
+            
+            // Time window radio buttons
+            document.querySelectorAll('input[name="time-window"]').forEach(radio => {
+                radio.addEventListener('change', handleTimeWindowChange);
+            });
+
+            // Buttons
+            document.getElementById('merge-btn').addEventListener('click', mergeCalendars);
+            document.getElementById('sample-btn').addEventListener('click', loadSampleData);
+            document.getElementById('download-ics').addEventListener('click', downloadICS);
+            document.getElementById('print-week').addEventListener('click', () => window.print());
+            document.getElementById('export-csv').addEventListener('click', exportCSV);
+            document.getElementById('prev-week').addEventListener('click', () => changeWeek(-1));
+            document.getElementById('next-week').addEventListener('click', () => changeWeek(1));
+            
+            // Search and filters
+            document.getElementById('search-events').addEventListener('input', filterEvents);
+            
+            // Save state on input changes
+            ['include-keywords', 'exclude-keywords'].forEach(id => {
+                document.getElementById(id).addEventListener('input', saveToStorage);
+            });
+        }
+
+        // Tab Management
+        function switchTab(activeTab) {
+            const tabName = activeTab.dataset.tab;
+            const parentContainer = activeTab.closest('.section');
+            
+            // Update tab buttons
+            parentContainer.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+                tab.setAttribute('aria-selected', 'false');
+            });
+            activeTab.classList.add('active');
+            activeTab.setAttribute('aria-selected', 'true');
+            
+            // Update tab content
+            parentContainer.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            parentContainer.querySelector(`#${tabName}-tab`).classList.add('active');
+        }
+
+        // Calendar Input Handlers
+        function handleUrlsInput() {
+            const urls = document.getElementById('urls-input').value
+                .split('\n')
+                .map(url => url.trim())
+                .filter(url => url);
+                
+            updateCalendarsList('url', urls);
+            updateMergeButton();
+            saveToStorage();
+        }
+
+        function handleFileInput(event) {
+            const files = Array.from(event.target.files);
+            updateCalendarsList('file', files);
+            updateMergeButton();
+            saveToStorage();
+        }
+
+        function updateCalendarsList(type, items) {
+            const container = document.getElementById(`${type}-calendars-list`);
+            container.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.innerHTML = `
+                    <div class="flex gap-1" style="align-items: end;">
+                        <div style="flex: 1;">
+                            <label class="form-label">Nickname</label>
+                            <input type="text" class="form-input calendar-nickname" 
+                                   value="${type === 'file' ? item.name.replace('.ics', '') : `Calendar ${index + 1}`}"
+                                   data-index="${index}" data-type="${type}">
+                        </div>
+                        <div>
+                            <label class="form-label">Color</label>
+                            <input type="color" class="form-input calendar-color" 
+                                   value="${getColorForIndex(index)}" 
+                                   data-index="${index}" data-type="${type}"
+                                   style="width: 60px; padding: 0.25rem;">
+                        </div>
+                        <button class="btn btn-secondary remove-calendar" 
+                                data-index="${index}" data-type="${type}">Remove</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Add event listeners for new elements
+            container.querySelectorAll('.calendar-nickname, .calendar-color').forEach(input => {
+                input.addEventListener('change', saveToStorage);
+            });
+            
+            container.querySelectorAll('.remove-calendar').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    const type = e.target.dataset.type;
+                    removeCalendar(type, index);
+                });
+            });
+        }
+
+        function removeCalendar(type, index) {
+            if (type === 'url') {
+                const textarea = document.getElementById('urls-input');
+                const urls = textarea.value.split('\n').filter(url => url.trim());
+                urls.splice(index, 1);
+                textarea.value = urls.join('\n');
+                handleUrlsInput();
+            } else {
+                // For files, we need to clear the input and re-trigger
+                document.getElementById('file-input').value = '';
+                updateCalendarsList('file', []);
+            }
+        }
+
+        function getColorForIndex(index) {
+            const colors = ['#2E86AB', '#6BCB77', '#A8E6CF', '#FFD93D', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'];
+            return colors[index % colors.length];
+        }
+
+        // Time Window Management
+        function handleTimeWindowChange() {
+            const customRange = document.getElementById('custom-range');
+            const isCustom = document.querySelector('input[name="time-window"]:checked').value === 'custom';
+            customRange.classList.toggle('hidden', !isCustom);
+            saveToStorage();
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+            
+            document.getElementById('start-date').valueAsDate = today;
+            document.getElementById('end-date').valueAsDate = nextWeek;
+        }
+
+        // Calendar Merging Logic
+        async function mergeCalendars() {
+            const mergeBtn = document.getElementById('merge-btn');
+            const originalText = mergeBtn.textContent;
+            mergeBtn.innerHTML = 'Merging...<span class="loading"></span>';
+            mergeBtn.disabled = true;
+            
+            try {
+                calendars = [];
+                mergedEvents = [];
+                
+                // Process URLs
+                await processUrls();
+                
+                // Process Files
+                await processFiles();
+                
+                // Merge and filter events
+                mergedEvents = mergeEvents();
+                
+                // Update displays
+                updateWeeklyView();
+                updateListView();
+                updateExportButtons();
+                
+                showToast('Calendars merged successfully!');
+                
+            } catch (error) {
+                console.error('Error merging calendars:', error);
+                showToast('Error merging calendars. Please check your inputs.', 'error');
+            } finally {
+                mergeBtn.textContent = originalText;
+                mergeBtn.disabled = false;
+            }
+        }
+
+        async function processUrls() {
+            const urls = document.getElementById('urls-input').value
+                .split('\n')
+                .map(url => url.trim())
+                .filter(url => url);
+                
+            for (let i = 0; i < urls.length; i++) {
+                const nickname = document.querySelector(`input[data-type="url"][data-index="${i}"]`)?.value || `URL Calendar ${i + 1}`;
+                const color = document.querySelector(`input[data-type="url"][data-index="${i}"].calendar-color`)?.value || getColorForIndex(i);
+                
+                try {
+                    let icsData;
+                    
+                    // First try direct fetch
+                    try {
+                        const response = await fetch(urls[i], { 
+                            mode: 'cors',
+                            headers: {
+                                'Accept': 'text/calendar,text/plain,*/*'
+                            }
+                        });
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        icsData = await response.text();
+                    } catch (corsError) {
+                        // Try with a CORS proxy as fallback
+                        console.log('Direct fetch failed, trying CORS proxy...');
+                        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(urls[i])}`;
+                        const proxyResponse = await fetch(proxyUrl);
+                        if (!proxyResponse.ok) throw corsError; // Throw original error if proxy fails too
+                        icsData = await proxyResponse.text();
+                    }
+                    
+                    // Check if we actually got ICS data
+                    if (!icsData.includes('BEGIN:VCALENDAR')) {
+                        throw new Error('Invalid ICS format - check your calendar URL');
+                    }
+                    
+                    const events = parseICS(icsData, nickname, color);
+                    calendars.push({ nickname, color, events, source: 'url' });
+                    showToast(`✅ ${nickname} loaded successfully (${events.length} events)`);
+                    
+                } catch (error) {
+                    console.error(`Error fetching URL ${i + 1}:`, error);
+                    let errorMessage = `❌ Error fetching "${nickname}": `;
+                    
+                    if (error.message.includes('CORS') || error.name === 'TypeError') {
+                        errorMessage += 'CORS blocked. For Google Calendar, use the "Secret address in iCal format" from Settings → Your Calendar → Integrate Calendar.';
+                    } else if (error.message.includes('Invalid ICS')) {
+                        errorMessage += 'Invalid calendar format. Make sure the URL points to an .ics file.';
+                    } else if (error.message.includes('HTTP')) {
+                        errorMessage += `Calendar not accessible (${error.message}). Check if the URL is public.`;
+                    } else {
+                        errorMessage += 'Network error. Try downloading the .ics file instead.';
+                    }
+                    
+                    showToast(errorMessage, 'error');
+                }
+            }
+        }
+
+        async function processFiles() {
+            const files = Array.from(document.getElementById('file-input').files || []);
+            
+            for (let i = 0; i < files.length; i++) {
+                const nickname = document.querySelector(`input[data-type="file"][data-index="${i}"]`)?.value || files[i].name.replace('.ics', '');
+                const color = document.querySelector(`input[data-type="file"][data-index="${i}"].calendar-color`)?.value || getColorForIndex(i);
+                
+                try {
+                    const icsData = await readFile(files[i]);
+                    const events = parseICS(icsData, nickname, color);
+                    calendars.push({ nickname, color, events, source: 'file' });
+                } catch (error) {
+                    console.error(`Error reading file ${files[i].name}:`, error);
+                    showToast(`Error reading ${files[i].name}`, 'error');
+                }
+            }
+        }
+
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = e => reject(e);
+                reader.readAsText(file);
+            });
+        }
+
+        // ICS Parser
+        function parseICS(icsData, sourceName, sourceColor) {
+            const events = [];
+            const lines = icsData.split('\n').map(line => line.trim());
+            let currentEvent = null;
+            
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i];
+                
+                // Handle line unfolding (lines starting with space or tab)
+                while (i + 1 < lines.length && (lines[i + 1].startsWith(' ') || lines[i + 1].startsWith('\t'))) {
+                    line += lines[i + 1].substring(1);
+                    i++;
+                }
+                
+                if (line.startsWith('BEGIN:VEVENT')) {
+                    currentEvent = { source: sourceName, color: sourceColor };
+                } else if (line.startsWith('END:VEVENT') && currentEvent) {
+                    if (currentEvent.summary && currentEvent.start) {
+                        // Set end time to start time if not provided (for all-day events)
+                        if (!currentEvent.end) {
+                            currentEvent.end = new Date(currentEvent.start);
+                        }
+                        events.push(currentEvent);
+                    }
+                    currentEvent = null;
+                } else if (currentEvent) {
+                    const colonIndex = line.indexOf(':');
+                    if (colonIndex === -1) continue;
+                    
+                    const property = line.substring(0, colonIndex);
+                    const value = line.substring(colonIndex + 1);
+                    
+                    switch (property.split(';')[0]) {
+                        case 'SUMMARY':
+                            currentEvent.summary = value;
+                            break;
+                        case 'DTSTART':
+                            currentEvent.start = parseICSDate(value);
+                            currentEvent.isAllDay = !value.includes('T');
+                            break;
+                        case 'DTEND':
+                            currentEvent.end = parseICSDate(value);
+                            break;
+                        case 'LOCATION':
+                            currentEvent.location = value;
+                            break;
+                        case 'DESCRIPTION':
+                            currentEvent.description = value;
+                            break;
+                        case 'UID':
+                            currentEvent.uid = value;
+                            break;
+                    }
+                }
+            }
+            
+            return events;
+        }
+
+        function parseICSDate(dateString) {
+            // Remove TZID parameter if present
+            const cleanDate = dateString.split(':').pop();
+            
+            if (cleanDate.length === 8) {
+                // All-day event (YYYYMMDD)
+                const year = parseInt(cleanDate.substring(0, 4));
+                const month = parseInt(cleanDate.substring(4, 6)) - 1;
+                const day = parseInt(cleanDate.substring(6, 8));
+                return new Date(year, month, day);
+            } else {
+                // Date with time (YYYYMMDDTHHMMSS or YYYYMMDDTHHMMSSZ)
+                const year = parseInt(cleanDate.substring(0, 4));
+                const month = parseInt(cleanDate.substring(4, 6)) - 1;
+                const day = parseInt(cleanDate.substring(6, 8));
+                const hour = parseInt(cleanDate.substring(9, 11));
+                const minute = parseInt(cleanDate.substring(11, 13));
+                const second = parseInt(cleanDate.substring(13, 15)) || 0;
+                
+                return new Date(year, month, day, hour, minute, second);
+            }
+        }
+
+        // Event Merging and Filtering
+        function mergeEvents() {
+            let allEvents = [];
+            
+            // Combine all events from all calendars
+            calendars.forEach(calendar => {
+                allEvents = allEvents.concat(calendar.events);
+            });
+            
+            // Remove duplicates by UID or heuristic matching
+            const uniqueEvents = [];
+            const seenUIDs = new Set();
+            
+            allEvents.forEach(event => {
+                if (event.uid && seenUIDs.has(event.uid)) {
+                    return; // Skip duplicate UID
+                }
+                
+                // Heuristic deduplication: same start time and summary
+                const isDuplicate = uniqueEvents.some(existing => 
+                    existing.start.getTime() === event.start.getTime() && 
+                    existing.summary === event.summary
+                );
+                
+                if (!isDuplicate) {
+                    if (event.uid) seenUIDs.add(event.uid);
+                    uniqueEvents.push(event);
+                }
+            });
+            
+            // Apply filters
+            return applyFilters(uniqueEvents);
+        }
+
+        function applyFilters(events) {
+            const includeKeywords = getKeywords('include-keywords');
+            const excludeKeywords = getKeywords('exclude-keywords');
+            const timeWindow = getTimeWindow();
+            
+            return events.filter(event => {
+                // Time window filter
+                if (!isInTimeWindow(event, timeWindow)) return false;
+                
+                // Keyword filters
+                const searchText = `${event.summary} ${event.description || ''} ${event.location || ''}`.toLowerCase();
+                
+                if (includeKeywords.length > 0) {
+                    const hasIncludeKeyword = includeKeywords.some(keyword => 
+                        searchText.includes(keyword.toLowerCase())
+                    );
+                    if (!hasIncludeKeyword) return false;
+                }
+                
+                if (excludeKeywords.length > 0) {
+                    const hasExcludeKeyword = excludeKeywords.some(keyword => 
+                        searchText.includes(keyword.toLowerCase())
+                    );
+                    if (hasExcludeKeyword) return false;
+                }
+                
+                return true;
+            });
+        }
+
+        function getKeywords(inputId) {
+            const value = document.getElementById(inputId).value.trim();
+            return value ? value.split(',').map(k => k.trim()).filter(k => k) : [];
+        }
+
+        function getTimeWindow() {
+            const selectedRadio = document.querySelector('input[name="time-window"]:checked').value;
+            const now = new Date();
+            
+            if (selectedRadio === 'custom') {
+                return {
+                    start: document.getElementById('start-date').valueAsDate || now,
+                    end: document.getElementById('end-date').valueAsDate || new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+                };
+            } else {
+                const days = parseInt(selectedRadio);
+                return {
+                    start: now,
+                    end: new Date(now.getTime() + days * 24 * 60 * 60 * 1000)
+                };
+            }
+        }
+
+        function isInTimeWindow(event, timeWindow) {
+            const eventDate = event.start;
+            return eventDate >= timeWindow.start && eventDate <= timeWindow.end;
+        }
+
+        // Weekly Calendar View
+        function updateWeeklyView() {
+            const container = document.getElementById('calendar-container');
+            
+            if (mergedEvents.length === 0) {
+                container.innerHTML = '<div class="text-center">No events found in the selected time range</div>';
+                return;
+            }
+            
+            const weekEvents = getWeekEvents(currentWeekStart);
+            container.innerHTML = generateWeeklyHTML(weekEvents);
+            updateWeekDisplay();
+        }
+
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day;
+            return new Date(d.setDate(diff));
+        }
+
+        function getWeekEvents(weekStart) {
+            const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 60 * 60 * 1000);
+            
+            return mergedEvents.filter(event => {
+                const eventStart = new Date(event.start);
+                return eventStart >= weekStart && eventStart < weekEnd;
+            });
+        }
+
+        function generateWeeklyHTML(events) {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            let html = '<div class="calendar-grid">';
+            
+            // Header row
+            days.forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            // Day cells
+            for (let i = 0; i < 7; i++) {
+                const currentDay = new Date(currentWeekStart.getTime() + i * 24 * 60 * 60 * 1000);
+                const dayEvents = events.filter(event => 
+                    event.start.toDateString() === currentDay.toDateString()
+                );
+                
+                html += `<div class="calendar-day">`;
+                html += `<div class="date-number">${currentDay.getDate()}</div>`;
+                
+                dayEvents.forEach(event => {
+                    const timeStr = event.isAllDay ? 'All day' : 
+                        event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    
+                    html += `<div class="calendar-event" style="background-color: ${event.color}" 
+                             title="${event.summary}${event.location ? ' @ ' + event.location : ''}">
+                        <div>${timeStr}</div>
+                        <div>${event.summary}</div>
+                    </div>`;
+                });
+                
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+
+        function updateWeekDisplay() {
+            const display = document.getElementById('week-display');
+            const weekEnd = new Date(currentWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
+            const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+            
+            display.textContent = `${formatter.format(currentWeekStart)} - ${formatter.format(weekEnd)}`;
+        }
+
+        function changeWeek(direction) {
+            currentWeekStart = new Date(currentWeekStart.getTime() + direction * 7 * 24 * 60 * 60 * 1000);
+            updateWeeklyView();
+        }
+
+        // List View
+        function updateListView() {
+            const container = document.getElementById('events-list');
+            const filtersContainer = document.getElementById('source-filters');
+            
+            if (mergedEvents.length === 0) {
+                container.innerHTML = '<div class="text-center">No events found</div>';
+                filtersContainer.innerHTML = '';
+                return;
+            }
+            
+            // Create source filters
+            const sources = [...new Set(mergedEvents.map(e => e.source))];
+            filtersContainer.innerHTML = sources.map(source => 
+                `<label style="margin-right: 1rem;">
+                    <input type="checkbox" class="source-filter" value="${source}" checked> ${source}
+                </label>`
+            ).join('');
+            
+            // Add filter event listeners
+            filtersContainer.querySelectorAll('.source-filter').forEach(checkbox => {
+                checkbox.addEventListener('change', filterEvents);
+            });
+            
+            // Display events
+            displayEventsList(mergedEvents);
+        }
+
+        function displayEventsList(events) {
+            const container = document.getElementById('events-list');
+            const sortedEvents = events.sort((a, b) => a.start - b.start);
+            
+            const html = '<div class="event-list">' + sortedEvents.map(event => {
+                const formatter = new Intl.DateTimeFormat(undefined, { 
+                    weekday: 'short', 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: event.isAllDay ? undefined : '2-digit',
+                    minute: event.isAllDay ? undefined : '2-digit'
+                });
+                
+                return `
+                    <div class="event-item">
+                        <div class="event-details">
+                            <h4>${event.summary}</h4>
+                            <div class="event-meta">${formatter.format(event.start)}</div>
+                            ${event.location ? `<div class="event-meta">📍 ${event.location}</div>` : ''}
+                            ${event.description ? `<div class="event-meta">${event.description}</div>` : ''}
+                        </div>
+                        <div style="background: ${event.color}; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">
+                            ${event.source}
+                        </div>
+                    </div>
+                `;
+            }).join('') + '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        function filterEvents() {
+            const searchTerm = document.getElementById('search-events').value.toLowerCase();
+            const selectedSources = Array.from(document.querySelectorAll('.source-filter:checked'))
+                .map(cb => cb.value);
+            
+            const filteredEvents = mergedEvents.filter(event => {
+                const matchesSearch = !searchTerm || 
+                    event.summary.toLowerCase().includes(searchTerm) ||
+                    (event.description && event.description.toLowerCase().includes(searchTerm)) ||
+                    (event.location && event.location.toLowerCase().includes(searchTerm));
+                
+                const matchesSource = selectedSources.includes(event.source);
+                
+                return matchesSearch && matchesSource;
+            });
+            
+            displayEventsList(filteredEvents);
+        }
+
+        // Export Functions
+        function downloadICS() {
+            const icsContent = generateICS(mergedEvents);
+            downloadFile(icsContent, 'merged-calendar.ics', 'text/calendar');
+        }
+
+        function generateICS(events) {
+            let ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Wolfmates//Calendar Sync//EN',
+                'METHOD:PUBLISH'
+            ];
+            
+            events.forEach(event => {
+                ics.push('BEGIN:VEVENT');
+                ics.push(`UID:${event.uid || generateUID()}`);
+                ics.push(`DTSTART:${formatICSDate(event.start, event.isAllDay)}`);
+                ics.push(`DTEND:${formatICSDate(event.end, event.isAllDay)}`);
+                ics.push(`SUMMARY:${event.summary}`);
+                if (event.location) ics.push(`LOCATION:${event.location}`);
+                if (event.description) ics.push(`DESCRIPTION:${event.description}`);
+                ics.push(`CREATED:${formatICSDate(new Date())}`);
+                ics.push('END:VEVENT');
+            });
+            
+            ics.push('END:VCALENDAR');
+            return ics.join('\r\n');
+        }
+
+        function formatICSDate(date, isAllDay = false) {
+            if (isAllDay) {
+                return date.toISOString().substring(0, 10).replace(/-/g, '');
+            } else {
+                return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+            }
+        }
+
+        function generateUID() {
+            return 'wolfmates-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function exportCSV() {
+            const csv = generateCSV(mergedEvents);
+            downloadFile(csv, 'merged-calendar.csv', 'text/csv');
+        }
+
+        function generateCSV(events) {
+            const headers = ['Date', 'Start Time', 'End Time', 'Summary', 'Location', 'Description', 'Source', 'Color'];
+            const rows = [headers.join(',')];
+            
+            events.forEach(event => {
+                const row = [
+                    event.start.toLocaleDateString(),
+                    event.isAllDay ? 'All Day' : event.start.toLocaleTimeString(),
+                    event.isAllDay ? 'All Day' : event.end.toLocaleTimeString(),
+                    `"${event.summary || ''}"`,
+                    `"${event.location || ''}"`,
+                    `"${event.description || ''}"`,
+                    event.source,
+                    event.color
+                ];
+                rows.push(row.join(','));
+            });
+            
+            return rows.join('\n');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Sample Data
+        function loadSampleData() {
+            const sampleICS = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sample//Sample Calendar//EN
+BEGIN:VEVENT
+UID:sample1@wolfmates.com
+DTSTART:${formatICSDate(new Date(Date.now() + 24 * 60 * 60 * 1000))}
+DTEND:${formatICSDate(new Date(Date.now() + 25 * 60 * 60 * 1000))}
+SUMMARY:Family BBQ
+LOCATION:Backyard
+DESCRIPTION:Annual family gathering
+END:VEVENT
+BEGIN:VEVENT
+UID:sample2@wolfmates.com
+DTSTART:${formatICSDate(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000))}
+DTEND:${formatICSDate(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000))}
+SUMMARY:Doctor Appointment
+LOCATION:Medical Center
+DESCRIPTION:Regular checkup
+END:VEVENT
+BEGIN:VEVENT
+UID:sample3@wolfmates.com
+DTSTART:${formatICSDate(new Date(Date.now() + 3 * 24 * 60 * 60 * 1000))}
+DTEND:${formatICSDate(new Date(Date.now() + 3 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))}
+SUMMARY:School Recital
+LOCATION:School Auditorium
+DESCRIPTION:Spring concert performance
+END:VEVENT
+END:VCALENDAR`;
+            
+            calendars = [{
+                nickname: 'Sample Calendar',
+                color: '#2E86AB',
+                events: parseICS(sampleICS, 'Sample Calendar', '#2E86AB'),
+                source: 'sample'
+            }];
+            
+            mergedEvents = mergeEvents();
+            updateWeeklyView();
+            updateListView();
+            updateExportButtons();
+            
+            showToast('Sample data loaded successfully!');
+        }
+
+        // Utility Functions
+        function updateMergeButton() {
+            const hasUrls = document.getElementById('urls-input').value.trim();
+            const hasFiles = document.getElementById('file-input').files.length > 0;
+            document.getElementById('merge-btn').disabled = !(hasUrls || hasFiles);
+        }
+
+        function updateExportButtons() {
+            const hasData = mergedEvents.length > 0;
+            document.getElementById('download-ics').disabled = !hasData;
+            document.getElementById('print-week').disabled = !hasData;
+            document.getElementById('export-csv').disabled = !hasData;
+        }
+
+        function showToast(message, type = 'success') {
+            // Remove any existing toasts
+            document.querySelectorAll('.toast').forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = message; // Use innerHTML to support line breaks
+            toast.style.maxWidth = '400px';
+            toast.style.wordWrap = 'break-word';
+            toast.style.lineHeight = '1.4';
+            document.body.appendChild(toast);
+            
+            // Auto-remove after 6 seconds for errors, 3 seconds for success
+            const duration = type === 'error' ? 6000 : 3000;
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, duration);
+        }
+
+        // Storage Functions
+        function saveToStorage() {
+            const data = {
+                urls: document.getElementById('urls-input').value,
+                includeKeywords: document.getElementById('include-keywords').value,
+                excludeKeywords: document.getElementById('exclude-keywords').value,
+                timeWindow: document.querySelector('input[name="time-window"]:checked').value,
+                startDate: document.getElementById('start-date').value,
+                endDate: document.getElementById('end-date').value
+            };
+            
+            localStorage.setItem('wm_calendar_sync_v1', JSON.stringify(data));
+        }
+
+        function loadFromStorage() {
+            try {
+                const data = JSON.parse(localStorage.getItem('wm_calendar_sync_v1') || '{}');
+                
+                if (data.urls) document.getElementById('urls-input').value = data.urls;
+                if (data.includeKeywords) document.getElementById('include-keywords').value = data.includeKeywords;
+                if (data.excludeKeywords) document.getElementById('exclude-keywords').value = data.excludeKeywords;
+                if (data.startDate) document.getElementById('start-date').value = data.startDate;
+                if (data.endDate) document.getElementById('end-date').value = data.endDate;
+                
+                if (data.timeWindow) {
+                    const radio = document.querySelector(`input[name="time-window"][value="${data.timeWindow}"]`);
+                    if (radio) {
+                        radio.checked = true;
+                        handleTimeWindowChange();
+                    }
+                }
+                
+                // Trigger URL processing if there are saved URLs
+                if (data.urls) {
+                    handleUrlsInput();
+                }
+            } catch (error) {
+                console.error('Error loading from storage:', error);
+            }
+        }
+
+        // Analytics placeholder
+        /*
+        // Google Analytics 4 - Replace GA_MEASUREMENT_ID with your actual ID
+        (function() {
+            const script = document.createElement('script');
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID';
+            script.async = true;
+            document.head.appendChild(script);
+            
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'GA_MEASUREMENT_ID');
+        })();
+        */
+    </script>
+</body>
+</html>
